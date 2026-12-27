@@ -1,6 +1,16 @@
+Copyright (C) 2016 VU University Medical Center Amsterdam  
+Author: Roy Straver (github.com/rstraver)  
+Mod: Lennart Raman (github.com/leraman)
+Mod: Karolina Petraskova (github.com/kpetraskova147) - main.py
+
+WISECONDOR is distributed under the following license:  
+[Attribution-NonCommercial-ShareAlike CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode)  
+This license is governed by Dutch law and this license is subject to the exclusive jurisdiction of the courts of the Netherlands.
+
 MIT License
 
 Copyright (c) 2026 kpetraskova147
+Author: Karolina Petraskova (github.com/kpetraskova147) - plotter.py
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
