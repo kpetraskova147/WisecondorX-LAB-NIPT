@@ -253,7 +253,7 @@ def write_plots(data):
 
     ff_display = f"{beta * 100:.1f} %" if beta is not None else "N/A"
     seq_qc = os.environ.get("SEQ_QC_STATUS", "N/A")
-    qscore_raw = os.environ.get("MEDIAN_QSCORE", os.environ.get("AVG_IDENTITY", "")).strip()
+    qscore_raw = os.environ.get("MEDIAN_QSCORE", "").strip()
     qscore_clean = qscore_raw.lstrip("Qq").strip()
     qscore_display = qscore_clean if qscore_clean else "N/A"
     display_title = sample_title if sample_title else "Sample Summary"
@@ -262,13 +262,13 @@ def write_plots(data):
     if legend_pos == "right":
         info_text = (
             f"$\\bf{{{safe_title}}}$\n\nReads: {n_reads_formatted}\nGender: {gender_label}\n"
-            f"FF: {ff_display}\nMedian Q: {qscore_display}\nSeq QC: {seq_qc}\n"
+            f"Median Q: {qscore_display}\nSeq QC: {seq_qc}\n"
         )
         ax_info.text(0.45, 0.05, info_text, fontsize=10, va="bottom", ha="left", color="black", bbox=bbox_props, transform=ax_info.transAxes)
     else:
         info_text = (
             f"$\\bf{{{safe_title}}}$   |   Reads: {n_reads_formatted}   |   Gender: {gender_label}   |   "
-            f"FF: {ff_display}   |   Median Q: {qscore_display}   |   Seq QC: {seq_qc}"
+            f"Median Q: {qscore_display}   |   Seq QC: {seq_qc}"
         )
         ax_info.text(0.5, 0.5, info_text, fontsize=11, va="center", ha="center", color="black", bbox=bbox_props, transform=ax_info.transAxes)
 
