@@ -8,8 +8,8 @@ from matplotlib.lines import Line2D
 # --- Exact Color Scheme ---
 COLOR_CHR_ODD = "#3A75A4"    
 COLOR_CHR_EVEN = "#D49B27"   
-COLOR_TRISOMY = "#E11D48"           # Fetal limit line for trisomy
-COLOR_MONOSOMY = "#14B8A6"          # Fetal limit line for monosomy
+#COLOR_TRISOMY = "#E11D48"           # Fetal limit line for trisomy
+#COLOR_MONOSOMY = "#14B8A6"          # Fetal limit line for monosomy
 COLOR_MATERNAL = "#520C61"          # Maternal limit line
 COLOR_BASELINE = "#000000"          # Baseline of the upper graph
 COLOR_GRID = "#999999"              # Boundary of chromosomes
@@ -32,10 +32,10 @@ def plot_threshold_lines(ax, ploidy, start, end, beta=None):
     ax.hlines(np.log2(1 / ploidy), start, end, colors=[COLOR_MATERNAL], linestyles="dotted", linewidth=1.5, zorder=4)
     ax.hlines(np.log2(3 / ploidy), start, end, colors=[COLOR_MATERNAL], linestyles="dotted", linewidth=1.5, zorder=4)
 
-    if beta is not None and ploidy > 0:
-        loss_cutoff, gain_cutoff = get_aberration_cutoff(beta, ploidy)
-        ax.hlines(gain_cutoff, start, end, colors=[COLOR_TRISOMY], linestyles="dashed", linewidth=1.5, zorder=4)
-        ax.hlines(loss_cutoff, start, end, colors=[COLOR_MONOSOMY], linestyles="dashed", linewidth=1.5, zorder=4)
+#    if beta is not None and ploidy > 0:
+#        loss_cutoff, gain_cutoff = get_aberration_cutoff(beta, ploidy)
+#        ax.hlines(gain_cutoff, start, end, colors=[COLOR_TRISOMY], linestyles="dashed", linewidth=1.5, zorder=4)
+#        ax.hlines(loss_cutoff, start, end, colors=[COLOR_MONOSOMY], linestyles="dashed", linewidth=1.5, zorder=4)
 
     ax.hlines(np.log2(2 / ploidy), start, end, colors=[COLOR_BASELINE], linestyles="solid", linewidth=1.2, zorder=3)
 
@@ -197,20 +197,6 @@ def write_plots(data):
         zorder=2,
     )
 
-    for ab in results_c:
-        chr_idx = int(ab[0])
-        if chr_idx >= num_chrs: continue
-        start = int(ab[1]) + chr_ends[chr_idx]
-        end = int(ab[2]) + chr_ends[chr_idx]
-        height = float(ab[4])
-        color = COLOR_TRISOMY if height > 0 else COLOR_MONOSOMY
-        face_color = list(plt.cm.colors.to_rgba(color))
-        face_color[3] = 0.25
-        ax_main.add_patch(
-            plt.Rectangle((start, 0), end - start, height, facecolor=face_color, edgecolor=color, linewidth=0.8, zorder=3)
-        )
-        ax_main.hlines(height, start, end, colors=[color], linewidth=2.5, zorder=5)
-
     ax_main.set_xticks(chr_mids)
     ax_main.set_xticklabels(short_labels, fontsize=8, color="#333333")
     ax_main.tick_params(axis="x", length=3, color="#888888", pad=2)
@@ -267,21 +253,21 @@ def write_plots(data):
 
     ff_display = f"{beta * 100:.1f} %" if beta is not None else "N/A"
     seq_qc = os.environ.get("SEQ_QC_STATUS", "N/A")
-    avg_id_raw = os.environ.get("AVG_IDENTITY", "").strip()
-    accuracy_display = f"{avg_id_raw} %" if avg_id_raw else "N/A"
+    qscore_raw = os.environ.get("MEDIAN_QSCORE", os.environ.get("AVG_IDENTITY", "")).strip()
+    qscore_display = f"Q{qscore_raw}" if qscore_raw else "N/A"
     display_title = sample_title if sample_title else "Sample Summary"
     safe_title = display_title.replace("_", r"\_").replace(" ", r"\ ")
 
     if legend_pos == "right":
         info_text = (
             f"$\\bf{{{safe_title}}}$\n\nReads: {n_reads_formatted}\nGender: {gender_label}\n"
-            f"FF: {ff_display}\nAccuracy: {accuracy_display}\nSeq QC: {seq_qc}\n"
+            f"FF: {ff_display}\nMedian Q: {qscore_display}\nSeq QC: {seq_qc}\n"
         )
         ax_info.text(0.45, 0.05, info_text, fontsize=10, va="bottom", ha="left", color="black", bbox=bbox_props, transform=ax_info.transAxes)
     else:
         info_text = (
             f"$\\bf{{{safe_title}}}$   |   Reads: {n_reads_formatted}   |   Gender: {gender_label}   |   "
-            f"FF: {ff_display}   |   Accuracy: {accuracy_display}   |   Seq QC: {seq_qc}"
+            f"FF: {ff_display}   |   Median Q: {qscore_display}   |   Seq QC: {seq_qc}"
         )
         ax_info.text(0.5, 0.5, info_text, fontsize=11, va="center", ha="center", color="black", bbox=bbox_props, transform=ax_info.transAxes)
 
@@ -334,19 +320,6 @@ def write_plots(data):
             ax_chr.axvline(chr_start + idx, color="#F3F4F6", linewidth=1, alpha=0.5)
 
         ax_chr.scatter(range(chr_start, chr_end), chr_ratio, c=chr_dot_cols, s=chr_dot_sizes, edgecolors="none", alpha=0.8, zorder=2)
-
-        for ab in results_c:
-            if int(ab[0]) != c: continue
-            seg_start = int(ab[1]) + chr_start
-            seg_end = int(ab[2]) + chr_start
-            height = float(ab[4])
-            color = COLOR_TRISOMY if height > 0 else COLOR_MONOSOMY
-            face_color = list(plt.cm.colors.to_rgba(color))
-            face_color[3] = 0.25
-            ax_chr.add_patch(
-                plt.Rectangle((seg_start, 0), seg_end - seg_start, height, facecolor=face_color, edgecolor=color, linewidth=0.8, zorder=3)
-            )
-            ax_chr.hlines(height, seg_start, seg_end, colors=[color], linewidth=2.5, zorder=5)
 
         x_ticks = np.linspace(chr_start, chr_end, 11)
         x_labels = [f"{((t - chr_start) * binsize) / 1e6:.1f}" for t in x_ticks]
