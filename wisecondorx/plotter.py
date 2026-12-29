@@ -254,7 +254,8 @@ def write_plots(data):
     ff_display = f"{beta * 100:.1f} %" if beta is not None else "N/A"
     seq_qc = os.environ.get("SEQ_QC_STATUS", "N/A")
     qscore_raw = os.environ.get("MEDIAN_QSCORE", os.environ.get("AVG_IDENTITY", "")).strip()
-    qscore_display = f"Q{qscore_raw}" if qscore_raw else "N/A"
+    qscore_clean = qscore_raw.lstrip("Qq").strip()
+    qscore_display = qscore_clean if qscore_clean else "N/A"
     display_title = sample_title if sample_title else "Sample Summary"
     safe_title = display_title.replace("_", r"\_").replace(" ", r"\ ")
 
